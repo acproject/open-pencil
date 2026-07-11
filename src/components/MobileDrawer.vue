@@ -5,7 +5,6 @@ import { motion } from 'motion-v'
 import type { PanInfo } from 'motion-v'
 import { computed, ref } from 'vue'
 
-import ChatPanel from './ChatPanel.vue'
 import CodePanel from './CodePanel.vue'
 import DesignPanel from './DesignPanel.vue'
 import LayerTree from './LayerTree.vue'
@@ -21,7 +20,8 @@ import {
 import { useEditorStore } from '@/stores/editor'
 
 type Snap = 'closed' | 'half' | 'full'
-type DrawerTab = 'layers' | 'design' | 'code' | 'ai'
+// AI tab removed — ported to the Agent. See web/ai-panel.js.
+type DrawerTab = 'layers' | 'design' | 'code'
 
 const store = useEditorStore()
 
@@ -39,12 +39,11 @@ const snap = computed({
 
 function getDrawerTab(): DrawerTab {
   if (store.state.activeRibbonTab === 'code') return 'code'
-  if (store.state.activeRibbonTab === 'ai') return 'ai'
   return store.state.panelMode === 'design' ? 'design' : 'layers'
 }
 
 function setDrawerTab(tab: DrawerTab) {
-  if (tab === 'code' || tab === 'ai') {
+  if (tab === 'code') {
     store.state.activeRibbonTab = tab
     return
   }
@@ -152,15 +151,6 @@ const drawerTransition = {
           >
             <icon-lucide-code class="size-4" />
           </TabsTrigger>
-
-          <TabsTrigger
-            data-test-id="mobile-ribbon-ai"
-            value="ai"
-            class="flex h-full cursor-pointer items-center justify-center px-3 transition-colors outline-none select-none data-[state=active]:text-accent"
-            @click="toggleTab('ai')"
-          >
-            <icon-lucide-sparkles class="size-4" />
-          </TabsTrigger>
         </TabsList>
       </nav>
 
@@ -185,12 +175,6 @@ const drawerTransition = {
         <TabsContent value="code" class="mt-0 h-full data-[state=inactive]:hidden">
           <div data-test-id="mobile-drawer-code" class="flex h-full flex-col">
             <CodePanel />
-          </div>
-        </TabsContent>
-
-        <TabsContent value="ai" class="mt-0 h-full data-[state=inactive]:hidden">
-          <div data-test-id="mobile-drawer-ai" class="flex h-full flex-col">
-            <ChatPanel />
           </div>
         </TabsContent>
       </div>
