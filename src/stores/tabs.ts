@@ -97,7 +97,7 @@ export async function openFileInNewTab(
   const documentName = file.name.replace(/\.[^.]+$/i, '')
 
   const store = createEditorStore(imported)
-  const newTab = createTab(store)
+  createTab(store)
   store.undo.clear()
   store.state.documentName = documentName
   store.setDocumentSource(file.name, sourceFormat, handle, path)
@@ -106,7 +106,7 @@ export async function openFileInNewTab(
   await store.switchPage(pageId)
   store.requestRender()
 
-  if (isCurrentUntouched && current) {
+  if (isCurrentUntouched) {
     closeTab(current.id)
   }
 }

@@ -26,7 +26,7 @@ function addPluginDataEntry(
   const existing = nc.pluginData.findIndex(
     (entry) => entry.pluginID === pluginId && entry.key === key
   )
-  if (existing >= 0) {
+  if (existing !== -1) {
     nc.pluginData[existing].value = value
   } else {
     nc.pluginData.push({ pluginID: pluginId, key, value })

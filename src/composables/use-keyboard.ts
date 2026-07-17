@@ -57,7 +57,7 @@ function shouldPreventDefault(e: KeyboardEvent, hasPenState: boolean): boolean {
 
 export function useKeyboard() {
   const store = useEditorStore()
-  const { isMobile } = useViewportKind()
+  const { isMobile: _isMobile } = useViewportKind()
   const { runCommand } = useEditorCommands()
 
   useEventListener(window, 'copy', (e: ClipboardEvent) => {
