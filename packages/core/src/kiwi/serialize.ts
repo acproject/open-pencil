@@ -16,12 +16,21 @@ const OPEN_PENCIL_PLUGIN_ID = 'open-pencil'
 const TEXT_DIRECTION_PLUGIN_KEY = 'textDirection'
 const LAYOUT_DIRECTION_PLUGIN_KEY = 'layoutDirection'
 
-function upsertPluginData(node: SceneNode, key: string, value: string): void {
-  const pluginData = node.pluginData.filter(
-    (entry) => !(entry.pluginId === OPEN_PENCIL_PLUGIN_ID && entry.key === key)
+function addPluginDataEntry(
+  nc: KiwiNodeChange,
+  pluginId: string,
+  key: string,
+  value: string
+): void {
+  if (!nc.pluginData) nc.pluginData = []
+  const existing = nc.pluginData.findIndex(
+    (entry) => entry.pluginID === pluginId && entry.key === key
   )
-  pluginData.push({ pluginId: OPEN_PENCIL_PLUGIN_ID, key, value })
-  node.pluginData = pluginData
+  if (existing >= 0) {
+    nc.pluginData[existing].value = value
+  } else {
+    nc.pluginData.push({ pluginID: pluginId, key, value })
+  }
 }
 
 async function computeFontDigest(data: ArrayBuffer): Promise<Uint8Array> {
@@ -330,7 +339,7 @@ function serializeTextProps(
   graph: SceneGraph,
   fontDigestMap?: Map<string, Uint8Array>
 ): void {
-  upsertPluginData(node, TEXT_DIRECTION_PLUGIN_KEY, node.textDirection)
+  addPluginDataEntry(nc, OPEN_PENCIL_PLUGIN_ID, TEXT_DIRECTION_PLUGIN_KEY, node.textDirection)
   nc.fontSize = node.fontSize
   nc.fontName = {
     family: normalizeFontFamily(node.fontFamily),
@@ -354,7 +363,7 @@ function serializeTextProps(
 }
 
 function serializeLayoutProps(node: SceneNode, nc: KiwiNodeChange): void {
-  upsertPluginData(node, LAYOUT_DIRECTION_PLUGIN_KEY, node.layoutDirection)
+  addPluginDataEntry(nc, OPEN_PENCIL_PLUGIN_ID, LAYOUT_DIRECTION_PLUGIN_KEY, node.layoutDirection)
   if (node.layoutMode !== 'NONE' && node.layoutMode !== 'GRID') {
     nc.stackMode = node.layoutMode
     nc.stackSpacing = node.itemSpacing

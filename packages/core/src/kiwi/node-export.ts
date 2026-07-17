@@ -132,8 +132,14 @@ export function sceneNodeToKiwiWithContext(
   context.serializeGeometry(node, nc, context.blobs)
   context.serializeVariableBindings(node, nc, context.graph, context.varIdToGuid)
 
-  const pluginData = mergePluginData(node.pluginData, node.sharedPluginData)
-  if (pluginData.length > 0) nc.pluginData = pluginData
+  const basePluginData = mergePluginData(node.pluginData, node.sharedPluginData)
+  if (basePluginData.length > 0) {
+    if (nc.pluginData && nc.pluginData.length > 0) {
+      nc.pluginData = [...basePluginData, ...nc.pluginData]
+    } else {
+      nc.pluginData = basePluginData
+    }
+  }
   if (node.pluginRelaunchData.length > 0) {
     nc.pluginRelaunchData = serializePluginRelaunchData(node.pluginRelaunchData)
   }

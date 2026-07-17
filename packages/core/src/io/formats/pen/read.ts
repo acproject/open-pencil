@@ -501,7 +501,7 @@ export function parsePenFile(json: string): SceneGraph {
   collectComponentIds(doc.children, componentIds)
   console.log('[parsePenFile] Collected component IDs:', componentIds.size)
 
-  const page = graph.addPage(doc.children[0]?.name ?? 'Page 1')
+  const page = graph.addPage('Page 1')
   console.log('[parsePenFile] Created page:', page.id, page.name)
   for (const child of doc.children) {
     const nodeId = createSceneNode(child, page.id, graph, ctx, componentIds, penSources)
