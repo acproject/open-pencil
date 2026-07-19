@@ -1,0 +1,1 @@
+import{i as e}from"./tabs-ABrJTNXF.js";export{e as createTab};

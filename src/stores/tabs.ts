@@ -86,7 +86,7 @@ export async function openFileInNewTab(
   path?: string
 ): Promise<void> {
   const current = activeTab.value
-  const isUntouched =
+  const isCurrentUntouched =
     current?.store.state.documentName === 'Untitled' && !current.store.undo.canUndo
 
   const isPen = file.name.toLowerCase().endsWith('.pen')
@@ -96,25 +96,18 @@ export async function openFileInNewTab(
   const sourceFormat = isPen ? 'pen' : 'fig'
   const documentName = file.name.replace(/\.[^.]+$/i, '')
 
-  if (isUntouched) {
-    current.store.replaceGraph(imported)
-    current.store.undo.clear()
-    current.store.state.documentName = documentName
-    current.store.setDocumentSource(file.name, sourceFormat, handle, path)
-    current.store.state.selectedIds = new Set()
-    const pageId = current.store.graph.getPages()[0]?.id ?? current.store.graph.rootId
-    await current.store.switchPage(pageId)
-    current.store.requestRender()
-  } else {
-    const store = createEditorStore(imported)
-    createTab(store)
-    store.undo.clear()
-    store.state.documentName = documentName
-    store.setDocumentSource(file.name, sourceFormat, handle, path)
-    store.state.selectedIds = new Set()
-    const pageId = store.graph.getPages()[0]?.id ?? store.graph.rootId
-    await store.switchPage(pageId)
-    store.requestRender()
+  const store = createEditorStore(imported)
+  createTab(store)
+  store.undo.clear()
+  store.state.documentName = documentName
+  store.setDocumentSource(file.name, sourceFormat, handle, path)
+  store.state.selectedIds = new Set()
+  const pageId = store.graph.getPages()[0]?.id ?? store.graph.rootId
+  await store.switchPage(pageId)
+  store.requestRender()
+
+  if (isCurrentUntouched) {
+    closeTab(current.id)
   }
 }
 

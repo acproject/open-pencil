@@ -1,7 +1,6 @@
 import { useEventListener, useMagicKeys, whenever } from '@vueuse/core'
 import { computed } from 'vue'
 
-import { useAIChat } from '@/composables/use-chat'
 import { TOOL_SHORTCUTS, useEditorStore } from '@/stores/editor'
 import { closeTab, createTab, activeTab as activeTabRef } from '@/stores/tabs'
 import {
@@ -57,9 +56,8 @@ function shouldPreventDefault(e: KeyboardEvent, hasPenState: boolean): boolean {
 }
 
 export function useKeyboard() {
-  const { activeTab } = useAIChat()
   const store = useEditorStore()
-  const { isMobile } = useViewportKind()
+  const { isMobile: _isMobile } = useViewportKind()
   const { runCommand } = useEditorCommands()
 
   useEventListener(window, 'copy', (e: ClipboardEvent) => {
@@ -180,16 +178,17 @@ export function useKeyboard() {
   whenever(mod('backslash'), () => {
     store.state.showUI = !store.state.showUI
   })
-  whenever(mod('keyj'), () => {
-    if (isMobile.value) {
-      store.state.activeRibbonTab = store.state.activeRibbonTab === 'ai' ? 'panels' : 'ai'
-      if (store.state.mobileDrawerSnap === 'closed') {
-        store.state.mobileDrawerSnap = 'half'
-      }
-    } else {
-      activeTab.value = activeTab.value === 'ai' ? 'design' : 'ai'
-    }
-  })
+  // AI panel toggle (Cmd+J) disabled — AI panel ported to the Agent (web/ai-panel.js).
+  // whenever(mod('keyj'), () => {
+  //   if (isMobile.value) {
+  //     store.state.activeRibbonTab = store.state.activeRibbonTab === 'ai' ? 'panels' : 'ai'
+  //     if (store.state.mobileDrawerSnap === 'closed') {
+  //       store.state.mobileDrawerSnap = 'half'
+  //     }
+  //   } else {
+  //     activeTab.value = activeTab.value === 'ai' ? 'design' : 'ai'
+  //   }
+  // })
   whenever(mod('keyw'), () => {
     if (activeTabRef.value) closeTab(activeTabRef.value.id)
   })
